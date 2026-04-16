@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Fraud Watch</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0ecff 0%, #f4f8ff 100%);
+            min-height: 100vh;
+        }
+        .login-wrap {
+            max-width: 520px;
+            margin: 6vh auto;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 20px 45px rgba(20, 33, 61, 0.12);
+            padding: 28px;
+        }
+        .role-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .role-card {
+            border: 1px solid #dbe2f0;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #f8fbff;
+        }
+        .role-card.active {
+            border-color: #2563eb;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.18);
+            background: #eef4ff;
+        }
+        .role-card i {
+            font-size: 1.6rem;
+            color: #1d4ed8;
+        }
+        .role-title {
+            margin-top: 8px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .hint {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="login-wrap">
+        <h3 class="mb-1 text-center"><i class="bi bi-shield-lock"></i> Secure Login</h3>
+        <p class="text-center text-muted mb-4">Select login type and continue</p>
+
+        {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+        {% if success %}
+        <div class="alert alert-success">{{ success }}</div>
+        {% endif %}
+
+        <div class="role-grid">
+            <div class="role-card {% if role != 'admin' %}active{% endif %}" id="userCard" onclick="setRole('user')">
+                <i class="bi bi-person-circle"></i>
+                <div class="role-title">User Login</div>
+            </div>
+            <div class="role-card {% if role == 'admin' %}active{% endif %}" id="adminCard" onclick="setRole('admin')">
+                <i class="bi bi-shield-lock-fill"></i>
+                <div class="role-title">Admin Login</div>
+            </div>
+        </div>
+
+        <form method="POST" id="loginForm">
+            <input type="hidden" name="role" id="roleInput" value="{{ role if role else 'user' }}">
+
+            <div id="userFields" style="display: {% if role == 'admin' %}none{% else %}block{% endif %};">
+                <p class="hint">User: username + password</p>
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" class="form-control" name="username" autocomplete="username">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" name="password" autocomplete="current-password">
+                </div>
+            </div>
+
+            <div id="adminFields" style="display: {% if role == 'admin' %}block{% else %}none{% endif %};">
+                <p class="hint">Admin: email + password, then OTP verification</p>
+                <div class="mb-3">
+                    <label class="form-label">Admin Email</label>
+                    <input type="email" class="form-control" name="admin_email" value="{{ admin_email if admin_email else '' }}" autocomplete="email">
+                </div>
+                {% if admin_stage != 'otp' %}
+                <div class="mb-3">
+                    <label class="form-label">Admin Password</label>
+                    <input type="password" class="form-control" name="admin_password" autocomplete="current-password">
+                </div>
+                {% endif %}
+                {% if admin_stage == 'otp' %}
+                <div class="mb-3">
+                    <label class="form-label">Enter OTP</label>
+                    <input type="text" class="form-control" name="otp" maxlength="6" placeholder="6-digit OTP">
+                </div>
+                {% endif %}
+            </div>
+
+            <button class="btn btn-primary w-100" type="submit">
+                {% if role == 'admin' and admin_stage == 'otp' %}Verify OTP{% else %}Login{% endif %}
+            </button>
+        </form>
+
+        <div class="text-center mt-3">
+            <a href="/register">New user? Register</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function setRole(role) {
+    const isAdmin = role === 'admin';
+    document.getElementById('roleInput').value = role;
+    document.getElementById('userFields').style.display = isAdmin ? 'none' : 'block';
+    document.getElementById('adminFields').style.display = isAdmin ? 'block' : 'none';
+    document.getElementById('userCard').classList.toggle('active', !isAdmin);
+    document.getElementById('adminCard').classList.toggle('active', isAdmin);
+}
+</script>
+</body>
+</html>
